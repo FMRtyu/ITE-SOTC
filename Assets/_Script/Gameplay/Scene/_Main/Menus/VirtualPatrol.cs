@@ -8,6 +8,8 @@ using UnityEngine.Video;
 
 public class VirtualPatrol : _MenuState
 {
+    [Header("debugs")]
+    [SerializeField] private bool isStandalone = false;
     [Header("Video elements")]
     [SerializeField] private VideoPlayer PopupVideoPlayer;
     [SerializeField] private VideoPlayer FullScreenVP;
@@ -111,11 +113,14 @@ public class VirtualPatrol : _MenuState
 
     void initVirtualPatrolAwake()
     {
-        uiManager = GameManager.Instance.uIManager;
-        PopupVideoPlayer = uiManager.popupVideoPlayer;
-        pinPoint = uiManager.pinPointCG;
-        virtualBackgroundGroup = uiManager.virtualBGCG;
-        blackBGOverlay = uiManager.popupBlackBGCG;
+        if (!isStandalone)
+        {
+            uiManager = GameManager.Instance.uIManager;
+            PopupVideoPlayer = uiManager.popupVideoPlayer;
+            pinPoint = uiManager.pinPointCG;
+            virtualBackgroundGroup = uiManager.virtualBGCG;
+            blackBGOverlay = uiManager.popupBlackBGCG;
+        }
 
         PopupVideoCG = PopupVideoPlayer.GetComponent<CanvasGroup>();
 
@@ -273,8 +278,11 @@ public class VirtualPatrol : _MenuState
     {
         if (intrusionInProgress)
             return;
-        if (uiManager.isplayingBGM)
-            SoundManager.Instance.SetVolume(0.01f, "theEpic", 1f);
+        if (!isStandalone)
+        {
+            if (uiManager.isplayingBGM)
+                SoundManager.Instance.SetVolume(0.01f, "theEpic", 1f);
+        }
 
         GetIntrusionByName(scenarioName);
 
@@ -501,7 +509,7 @@ public class VirtualPatrol : _MenuState
             PopupVideoPlayer.source = VideoSource.VideoClip;
             intrusionInProgress = false;
             // PopupVideoPlayer.clip = CCTVFeedClips[index];
-            if(index != 4)
+            if (index != 4)
             {
                 PopupVideoPlayer.GetComponent<RawImage>().texture = popupTextureDefault;
                 SetVideoLinkstreamingAssetsPath(CCTVFeedClips[index], true, PopupVideoPlayer);
